@@ -1,0 +1,76 @@
+# Builds a WordPress-ready zip of the plugin.
+#
+# - Push to main: publishes a GitHub Release named for the date in New York
+#   time, such as 2026.12.18, with the zip attached. A second release the same
+#   day is 2026.12.18.2, then .3, and so on.
+# - Pull request: builds the same zip as a download on the workflow run, for
+#   testing. Nothing is published.
+name: Release zip
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the PHP tests
+        run: php tests/run.php
+
+      - name: Pick the version
+        id: version
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          base="$(TZ=America/New_York date +%Y.%m.%d)"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            # "-dev" sorts below that day's release in PHP's version_compare, so a
+            # test zip never looks newer than the real release.
+            version="${base}-dev-pr${PR_NUMBER}"
+          else
+            version="$base"
+            n=1
+            while git ls-remote --exit-code --tags origin "refs/tags/${version}" >/dev/null 2>&1; do
+              n=$((n + 1))
+              version="${base}.${n}"
+            done
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "Version: ${version}"
+
+      - name: Build the zip
+        id: zip
+        run: echo "path=$(tools/build-release-zip.sh '${{ steps.version.outputs.version }}' dist)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the zip on the run (pull requests)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: w3pie-newsletter-${{ steps.version.outputs.version }}
+          path: ${{ steps.zip.outputs.path }}
+          retention-days: 14
+
+      - name: Publish the release (main)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          ZIP: ${{ steps.zip.outputs.path }}
+        run: |
+          gh release create "$VERSION" "$ZIP" \
+            --target "$GITHUB_SHA" \
+            --title "W3PIE Newsletter $VERSION" \
+            --generate-notes

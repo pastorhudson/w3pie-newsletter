@@ -1,0 +1,44 @@
+/* W3PIE Newsletter: small touches for imported newsletter posts. Loaded only on those posts. */
+
+.w3pie-nl-intro {
+	font-size: 1.1em;
+	font-style: italic;
+}
+
+.w3pie-nl-byline {
+	margin-top: -0.4em;
+	font-style: italic;
+	color: #666;
+}
+
+/* Wide tables scroll sideways on a phone instead of squeezing. */
+.wp-block-table.w3pie-nl-table {
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.wp-block-table.w3pie-nl-table table {
+	width: auto;
+	min-width: 50%;
+}
+
+.wp-block-table.w3pie-nl-table td,
+.wp-block-table.w3pie-nl-table th {
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.w3pie-nl-toc {
+	columns: 2 16em;
+	column-gap: 2em;
+}
+
+.w3pie-nl-toc li {
+	break-inside: avoid;
+}
+
+/* Headings land below a sticky header when a contents link is tapped. */
+.w3pie-newsletter-post h2.wp-block-heading,
+.w3pie-newsletter-post h3.wp-block-heading {
+	scroll-margin-top: 80px;
+}
