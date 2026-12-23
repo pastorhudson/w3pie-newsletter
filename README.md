@@ -8,7 +8,7 @@ Each month the editor does one thing: **Posts > Import Newsletter**, choose the 
 
 ## What the import does
 
-- **Title and address** from the front page: "W3PIE NEWSLETTER / DECEMBER 2026" becomes the post *W3PIE Newsletter – December 2026* at `/w3pie-newsletter-december-2026/`, in the *Newsletter* category, tagged *news-letter*.
+- **Title and address** from the front page: "W3PIE NEWSLETTER / DECEMBER 2026" becomes the post *W3PIE Newsletter – December 2026* at `/w3pie-newsletter-december-2026/`, in the *News Letters* category, tagged *news-letter*.
 - **Contents**: the "In This Month's Issue" list is replaced by a list of links to each section of the post.
 - **Headings**: bold lines in capitals ("HOT FLORIDA POTA ACTIVATIONS! – Randy Garletts NR5N"), bold lines with a byline and call sign ("2026 Calendar – Eugene Wilburn, KC3QWK") and Word's own Heading styles become headings. Capitals are changed to title case ("Hot Florida POTA Activations!"), keeping call signs, numbers and ham acronyms. The byline goes on its own line under the heading ("By Randy Garletts NR5N").
 - **Pictures** go into the Media Library (each picture once, even if the issue is imported again). A short line under a picture becomes its caption and description. Pictures side by side become a gallery. The first logo on the front page becomes the post's featured image.
@@ -35,7 +35,7 @@ Nothing has to change in how the newsletter is written. A few things help:
 On the same screen (administrators only):
 
 - **Post title**: `W3PIE Newsletter – %s`, where `%s` is the month and year.
-- **Category**: *Newsletter* (made the first time it's needed) or any other.
+- **Category**: *News Letters* (the site's own category by that name, or made the first time it's needed) or any other.
 - **Tags**: added to every imported post; `news-letter` to start with. Separate several with commas, or leave it empty for none.
 - **After importing**: save as a draft (default) or publish right away. Only people who can publish posts can publish.
 - **Featured image**: the first logo on the front page, or none.

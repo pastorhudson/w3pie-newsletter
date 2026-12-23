@@ -184,7 +184,8 @@ final class Importer {
 		}
 		$category = Settings::category_id();
 		if ( $category ) {
-			$post['post_category'] = array_unique( array_merge( 'updated' === $action ? wp_get_post_categories( $post_id ) : array(), array( $category ) ) );
+			$current               = 'updated' === $action ? array_diff( wp_get_post_categories( $post_id ), Settings::replaced_category_ids() ) : array();
+			$post['post_category'] = array_values( array_unique( array_merge( array_map( 'intval', $current ), array( $category ) ) ) );
 		}
 		if ( $publish && 'publish' !== $status ) {
 			$post['post_status'] = 'publish';
