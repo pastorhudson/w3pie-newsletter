@@ -326,6 +326,11 @@ final class Admin {
 							</td>
 						</tr>
 						<tr>
+							<th scope="row"><label for="w3pie-nl-tags"><?php esc_html_e( 'Tags', 'w3pie-newsletter' ); ?></label></th>
+							<td><input type="text" class="regular-text" id="w3pie-nl-tags" name="<?php echo esc_attr( Settings::OPTION ); ?>[tags]" value="<?php echo esc_attr( $settings['tags'] ); ?>">
+								<p class="description"><?php esc_html_e( 'Added to every imported newsletter post. Separate tags with commas. Leave empty for none.', 'w3pie-newsletter' ); ?></p></td>
+						</tr>
+						<tr>
 							<th scope="row"><?php esc_html_e( 'After importing', 'w3pie-newsletter' ); ?></th>
 							<td>
 								<label><input type="radio" name="<?php echo esc_attr( Settings::OPTION ); ?>[status]" value="draft" <?php checked( 'draft', $settings['status'] ); ?>> <?php esc_html_e( 'Save as a draft to look over first', 'w3pie-newsletter' ); ?></label><br>

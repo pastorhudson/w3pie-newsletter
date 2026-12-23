@@ -194,6 +194,12 @@ final class Importer {
 			return $result;
 		}
 
+		$tags = Settings::tag_list( $settings['tags'] );
+		if ( $tags ) {
+			// Added to any tags the post already has.
+			wp_set_post_tags( $post_id, $tags, true );
+		}
+
 		update_post_meta( $post_id, self::META_ISSUE, $key );
 		update_post_meta( $post_id, self::META_SOURCE, sanitize_file_name( $args['name'] ) );
 		update_post_meta( $post_id, self::META_IMPORTED, time() );

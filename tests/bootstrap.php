@@ -9,6 +9,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 require dirname( __DIR__ ) . '/includes/class-docx-reader.php';
 require dirname( __DIR__ ) . '/includes/class-converter.php';
 require dirname( __DIR__ ) . '/includes/class-updater.php';
+require dirname( __DIR__ ) . '/includes/class-settings.php';
 
 use W3PIE\Newsletter\Converter;
 use W3PIE\Newsletter\Docx_Reader;
