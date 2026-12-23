@@ -42,3 +42,28 @@
 .w3pie-newsletter-post h3.wp-block-heading {
 	scroll-margin-top: 80px;
 }
+
+/* Pictures fill the column and sit centered, with the caption under them.
+   A WordPress "centered" image becomes a shrink-to-fit table in some themes
+   (ColorMag), which squeezed these pictures down to a sliver. New imports no
+   longer mark pictures as centered; the .aligncenter lines fix posts imported
+   before that, without a re-import. */
+.wp-block-image.w3pie-nl-picture,
+.w3pie-newsletter-post .wp-block-image.aligncenter {
+	display: block;
+	text-align: center;
+}
+
+.wp-block-image.w3pie-nl-picture img,
+.w3pie-newsletter-post .wp-block-image.aligncenter img {
+	display: inline-block;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+}
+
+.wp-block-image.w3pie-nl-picture figcaption,
+.w3pie-newsletter-post .wp-block-image.aligncenter figcaption {
+	display: block;
+	text-align: center;
+}
