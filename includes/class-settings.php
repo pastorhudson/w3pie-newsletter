@@ -25,6 +25,7 @@ final class Settings {
 		return array(
 			'title_format' => 'W3PIE Newsletter – %s',
 			'category'     => 0,
+			'tags'         => 'news-letter',
 			'status'       => 'draft',
 			'featured'     => true,
 			'toc_title'    => 'In This Issue',
@@ -66,6 +67,9 @@ final class Settings {
 			$cat             = absint( $input['category'] );
 			$out['category'] = $cat && get_category( $cat ) ? $cat : 0;
 		}
+		if ( isset( $input['tags'] ) ) {
+			$out['tags'] = implode( ', ', self::tag_list( sanitize_text_field( wp_unslash( $input['tags'] ) ) ) );
+		}
 		if ( isset( $input['status'] ) ) {
 			$out['status'] = 'publish' === $input['status'] ? 'publish' : 'draft';
 		}
@@ -80,6 +84,23 @@ final class Settings {
 			$out['acronyms'] = implode( ', ', $words );
 		}
 		return $out;
+	}
+
+	/**
+	 * Tags from a comma-separated setting.
+	 *
+	 * @param string $text Tags, such as "news-letter, club news".
+	 * @return string[]
+	 */
+	public static function tag_list( $text ) {
+		$tags = array();
+		foreach ( explode( ',', (string) $text ) as $tag ) {
+			$tag = trim( $tag );
+			if ( '' !== $tag && ! in_array( $tag, $tags, true ) ) {
+				$tags[] = $tag;
+			}
+		}
+		return $tags;
 	}
 
 	/**
