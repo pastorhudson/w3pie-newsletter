@@ -1918,7 +1918,7 @@ final class Converter {
 	 *
 	 * @param array  $pic     Resolved picture: id, url, size, alt.
 	 * @param string $caption Caption.
-	 * @param bool   $center  Center it.
+	 * @param bool   $center  A picture on its own (not in a gallery).
 	 * @return string
 	 */
 	private function render_image( array $pic, $caption, $center ) {
@@ -1929,10 +1929,13 @@ final class Converter {
 		$size = isset( $pic['size'] ) && '' !== $pic['size'] ? preg_replace( '/[^a-z0-9_-]/', '', $pic['size'] ) : 'large';
 		$attrs[] = '"sizeSlug":"' . $size . '"';
 		$attrs[] = '"linkDestination":"none"';
+		// No "align":"center": themes such as ColorMag turn a centered figure into a
+		// shrink-to-fit table, and a picture with no width then collapses to a sliver.
+		// A plain figure fills the column; the stylesheet centers it and its caption.
 		if ( $center ) {
-			$attrs[] = '"align":"center"';
+			$attrs[] = '"className":"w3pie-nl-picture"';
 		}
-		$class = 'wp-block-image' . ( $center ? ' aligncenter' : '' ) . ' size-' . $size;
+		$class = 'wp-block-image size-' . $size . ( $center ? ' w3pie-nl-picture' : '' );
 		$img   = '<img src="' . self::esc_url( $pic['url'] ) . '" alt="' . self::esc_attr( isset( $pic['alt'] ) ? $pic['alt'] : '' ) . '"' . ( ! empty( $pic['id'] ) ? ' class="wp-image-' . (int) $pic['id'] . '"' : '' ) . '/>';
 		$cap   = '' !== $caption ? '<figcaption class="wp-element-caption">' . self::esc( $caption ) . '</figcaption>' : '';
 		return '<!-- wp:image {' . implode( ',', $attrs ) . "} -->\n" . '<figure class="' . $class . '">' . $img . $cap . "</figure>\n<!-- /wp:image -->";
