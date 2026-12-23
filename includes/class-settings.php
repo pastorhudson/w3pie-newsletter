@@ -25,6 +25,7 @@ final class Settings {
 		return array(
 			'title_format' => 'W3PIE Newsletter – %s',
 			'category'     => 0,
+			'cat_chosen'   => false,
 			'tags'         => 'news-letter',
 			'status'       => 'draft',
 			'featured'     => true,
@@ -64,8 +65,9 @@ final class Settings {
 			}
 		}
 		if ( isset( $input['category'] ) ) {
-			$cat             = absint( $input['category'] );
-			$out['category'] = $cat && get_category( $cat ) ? $cat : 0;
+			$cat               = absint( $input['category'] );
+			$out['category']   = $cat && get_category( $cat ) ? $cat : 0;
+			$out['cat_chosen'] = $out['category'] > 0;
 		}
 		if ( isset( $input['tags'] ) ) {
 			$out['tags'] = implode( ', ', self::tag_list( sanitize_text_field( wp_unslash( $input['tags'] ) ) ) );
@@ -103,35 +105,62 @@ final class Settings {
 		return $tags;
 	}
 
+	/** Name and slug of the category used when none is chosen in the settings. */
+	const CATEGORY_NAME = 'News Letters';
+	const CATEGORY_SLUG = 'news-letters';
+
 	/**
-	 * The category for newsletter posts, made ("Newsletter") if it isn't set.
+	 * The category for newsletter posts: the one chosen in the settings, or
+	 * else "News Letters" (the site's own if it has one by that name or
+	 * address, made if it doesn't).
 	 *
 	 * @return int Category id, or 0.
 	 */
 	public static function category_id() {
 		$settings = self::get();
-		if ( $settings['category'] && get_category( $settings['category'] ) ) {
+		if ( $settings['cat_chosen'] && $settings['category'] && get_category( $settings['category'] ) ) {
 			return (int) $settings['category'];
 		}
-		$term = get_term_by( 'slug', 'newsletter', 'category' );
+		$term = get_term_by( 'name', self::CATEGORY_NAME, 'category' );
 		if ( ! $term ) {
-			if ( ! function_exists( 'wp_insert_category' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/taxonomy.php';
-			}
-			$id = wp_insert_category(
-				array(
-					'cat_name'          => 'Newsletter',
-					'category_nicename' => 'newsletter',
-				)
-			);
-			if ( ! $id || is_wp_error( $id ) ) {
-				return 0;
-			}
-		} else {
-			$id = $term->term_id;
+			$term = get_term_by( 'slug', self::CATEGORY_SLUG, 'category' );
 		}
-		$settings['category'] = (int) $id;
-		update_option( self::OPTION, $settings );
-		return (int) $id;
+		if ( $term ) {
+			return (int) $term->term_id;
+		}
+		if ( ! function_exists( 'wp_insert_category' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/taxonomy.php';
+		}
+		$id = wp_insert_category(
+			array(
+				'cat_name'          => self::CATEGORY_NAME,
+				'category_nicename' => self::CATEGORY_SLUG,
+			)
+		);
+		return $id && ! is_wp_error( $id ) ? (int) $id : 0;
+	}
+
+	/**
+	 * Categories to take off a post when it's imported again: WordPress's
+	 * default category, and the "Newsletter" category that the first
+	 * version of this plugin made by itself (unless it's the one chosen).
+	 *
+	 * @return int[]
+	 */
+	public static function replaced_category_ids() {
+		$ids = array( (int) get_option( 'default_category' ) );
+		$old = get_term_by( 'slug', 'newsletter', 'category' );
+		if ( $old ) {
+			$ids[] = (int) $old->term_id;
+		}
+		$keep = self::category_id();
+		return array_values(
+			array_filter(
+				$ids,
+				function ( $id ) use ( $keep ) {
+					return $id && $id !== $keep;
+				}
+			)
+		);
 	}
 }

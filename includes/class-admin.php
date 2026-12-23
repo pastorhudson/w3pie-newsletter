@@ -316,9 +316,9 @@ final class Admin {
 									array(
 										'name'              => Settings::OPTION . '[category]',
 										'id'                => 'w3pie-nl-cat',
-										'selected'          => (int) $settings['category'],
+										'selected'          => $settings['cat_chosen'] ? (int) $settings['category'] : 0,
 										'hide_empty'        => false,
-										'show_option_none'  => __( 'Newsletter (made when first needed)', 'w3pie-newsletter' ),
+										'show_option_none'  => __( 'News Letters (the site\'s own, or made when first needed)', 'w3pie-newsletter' ),
 										'option_none_value' => 0,
 									)
 								);
